@@ -1,3 +1,10 @@
+import hashlib
+import io
+import zipfile
+
+import pytest
+
+from ml.data import cmapss
 from ml.data.cmapss import CONSTANT_SENSORS, FAILURE_WINDOW, RUL_CAP, SENSORS, load_test, load_train
 
 
@@ -23,3 +30,25 @@ def test_constant_sensors_are_dropped(fixture_dir):
     df = load_train(fixture_dir)
     assert len(SENSORS) == 14
     assert not set(CONSTANT_SENSORS) & set(df.columns)
+
+
+def _fake_archive() -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr("train_FD001.txt", "1 1 0 0 100\n")
+    return buf.getvalue()
+
+
+def test_download_checks_the_archive_and_extracts_it(tmp_path, monkeypatch):
+    payload = _fake_archive()
+    monkeypatch.setattr(cmapss, "DATA_SHA256", hashlib.sha256(payload).hexdigest())
+    monkeypatch.setattr(cmapss.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(payload))
+    out = cmapss.download(tmp_path / "cmapss")
+    assert (out / "train_FD001.txt").read_text() == "1 1 0 0 100\n"
+
+
+def test_download_rejects_a_changed_archive(tmp_path, monkeypatch):
+    monkeypatch.setattr(cmapss.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(_fake_archive()))
+    with pytest.raises(RuntimeError, match="Checksum mismatch"):
+        cmapss.download(tmp_path / "cmapss")
+    assert not (tmp_path / "cmapss" / "train_FD001.txt").exists()
