@@ -22,8 +22,11 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA_URL = "https://phm-datasets.s3.amazonaws.com/NASA/6.+Turbofan+Engine+Degradation+Simulation+Data+Set.zip"
-DATA_SHA256 = "c9c5dec12a945a82e8bb4446589d7fb3cc057b5e5d81fa1a12e25ee9912ad3b2"
+# NASA's open-data portal. The old PCoE link (phm-datasets.s3.amazonaws.com) now
+# returns 403. This is the same CMAPSSData.zip that was inside the old archive,
+# byte for byte; models/training_report.json still records the old archive's checksum.
+DATA_URL = "https://data.nasa.gov/docs/legacy/CMAPSSData.zip"
+DATA_SHA256 = "74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f"
 DEFAULT_DIR = Path("data/raw/cmapss")
 
 COLUMNS = ["engine_id", "cycle", "op_setting_1", "op_setting_2", "op_setting_3"] + [f"s{i}" for i in range(1, 22)]
@@ -46,7 +49,7 @@ FAILURE_WINDOW = 30  # "failure imminent" = true RUL <= 30 cycles
 
 
 def download(target_dir: Path = DEFAULT_DIR) -> Path:
-    """Downloads the official NASA archive, verifies its checksum, and extracts
+    """Downloads CMAPSSData.zip from NASA, verifies its checksum, and extracts
     the C-MAPSS text files into target_dir. Skips work if already present."""
     target_dir = Path(target_dir)
     if (target_dir / "train_FD001.txt").exists():
@@ -57,10 +60,8 @@ def download(target_dir: Path = DEFAULT_DIR) -> Path:
     digest = hashlib.sha256(payload).hexdigest()
     if digest != DATA_SHA256:
         raise RuntimeError(f"Checksum mismatch for the NASA archive: {digest} != {DATA_SHA256}")
-    with zipfile.ZipFile(io.BytesIO(payload)) as outer:
-        inner_name = next(n for n in outer.namelist() if n.endswith("CMAPSSData.zip"))
-        with zipfile.ZipFile(io.BytesIO(outer.read(inner_name))) as inner:
-            inner.extractall(target_dir)
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        archive.extractall(target_dir)
     return target_dir
 
 
