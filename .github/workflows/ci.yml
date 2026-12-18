@@ -62,6 +62,24 @@ jobs:
           PGPASSWORD: ci-only-password
         run: test "$(psql -h localhost -U postgres -d predictive_maintenance -tAc 'select count(*) from predictions')" -gt 0
 
+  deep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install the dev lockfile, CPU-only PyTorch and TensorFlow
+        run: |
+          pip install --require-hashes -r locks/dev-x86_64.txt
+          pip install "torch>=2.9,<3" --index-url https://download.pytorch.org/whl/cpu
+          pip install "tensorflow>=2.20,<3"
+      - name: Deep-learning benchmark tests (PyTorch and Keras)
+        env:
+          PYTHONPATH: .
+        run: pytest tests/test_deep.py tests/test_keras.py -v
+
   docker:
     runs-on: ubuntu-latest
     steps:

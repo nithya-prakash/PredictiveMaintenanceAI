@@ -44,6 +44,15 @@ The deployed threshold (0.80) was chosen on out-of-fold training predictions and
 ### Deep-learning benchmark (optional)
 
 `ml/deep/cnn_rul.py` trains a 1D-CNN on 30-cycle sensor windows (`pip install -r requirements-deep.txt`; torch is not in the API image). Early stopping uses 20 held-out *training* engines; the official test engines are scored once. On FD001 test engines (last cycle, capped RUL): **RMSE 14.32, NASA score 407**, versus 17.19 / 573 for the deployed random forest and 16.14 / 338 for the published LSTM (same protocol). Validation RMSE was 14.26, so the gain is not an overfit. Two configurations were tried (a small CNN: 17.65 / 840, then the deeper one reported here), chosen on validation RMSE. It is a benchmark only; the API still serves the random forest, and the results are in `evaluation/results/deep_rul.json`. 
+**PyTorch vs Keras.** The same network is also built in Keras with the TensorFlow backend (`ml/deep/keras_cnn.py`): same layers and parameter count (295,681), same windows, same validation engines and normalisation per seed (`ml/deep/windows.py`), same optimiser settings, learning-rate schedule and early stopping. Weight initialisation and weight decay keep each framework's default (Keras applies weight decay to the weights directly, like AdamW). `python -m ml.deep.compare` trains each 5 times (seeds 0-4) on the CPU and scores every run once on the FD001 test engines (`evaluation/results/deep_rul_frameworks.json`):
+
+| Framework | Test RMSE | NASA score | Validation RMSE | Epochs | Training time |
+|---|---|---|---|---|---|
+| PyTorch | 14.69 ± 0.39 | 455 ± 35 | 14.14 ± 0.15 | 25 ± 4 | 48 ± 15 s |
+| Keras (TensorFlow) | 14.55 ± 0.42 | 437 ± 56 | 14.43 ± 0.54 | 27 ± 5 | 79 ± 19 s |
+
+Mean ± standard deviation over the 5 seeds. The two frameworks are indistinguishable: the gap in RMSE (0.14) is a third of the spread between seeds of either one. Keras took longer per run on this Mac's CPU; neither used the GPU.
+
 **All four C-MAPSS subsets** (`python -m ml.deep.subsets`, results in `evaluation/results/deep_rul_subsets.json`). FD002 and FD004 have six operating conditions, so every sensor is standardised per condition (k-means on the operating settings, fit on training engines only). Same protocol: early stopping on held-out training engines, official test engines scored once at each engine's last cycle.
 
 | Subset | Conditions | Test RMSE | NASA score | Validation RMSE |
