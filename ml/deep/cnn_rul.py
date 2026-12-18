@@ -15,32 +15,10 @@ import torch
 from torch import nn
 
 from ml.data.cmapss import DEFAULT_DIR, RUL_CAP, SENSORS, download, load_test, load_train
+from ml.deep.windows import SEED, WINDOW, make_windows, nasa_score, prepare  # noqa: F401 (re-exported)
 
-WINDOW = 30
-SEED = 42
 RESULTS_PATH = Path("evaluation/results/deep_rul.json")
 MODEL_PATH = Path("models/cnn_rul.pt")
-
-
-def nasa_score(y_true, y_pred) -> float:
-    d = np.asarray(y_pred, dtype=float) - np.asarray(y_true, dtype=float)
-    return float(np.sum(np.where(d < 0, np.exp(-d / 13) - 1, np.exp(d / 10) - 1)))
-
-
-def make_windows(df, window: int = WINDOW, last_only: bool = False):
-    """(n, window, n_sensors) float32 windows ending at each cycle (or only each
-    engine's last cycle), the capped-RUL labels, and each window's engine id."""
-    X, y, ids = [], [], []
-    for engine_id, g in df.groupby("engine_id"):
-        values = g.sort_values("cycle")[SENSORS].to_numpy(dtype=np.float32)
-        labels = g.sort_values("cycle")["rul_capped"].to_numpy(dtype=np.float32)
-        padded = np.vstack([np.repeat(values[:1], window - 1, axis=0), values])
-        ends = [len(values) - 1] if last_only else range(len(values))
-        for i in ends:
-            X.append(padded[i:i + window])
-            y.append(labels[i])
-            ids.append(engine_id)
-    return np.stack(X), np.asarray(y, dtype=np.float32), np.asarray(ids)
 
 
 class CNN(nn.Module):
@@ -65,15 +43,9 @@ def _predict(model, X, mean, std) -> np.ndarray:
     return np.clip(out, 0, RUL_CAP)
 
 
-def train(df_train, epochs: int = 120, patience: int = 15, val_engines: int = 20, batch: int = 256):
-    torch.manual_seed(SEED)
-    rng = np.random.default_rng(SEED)
-    engines = df_train["engine_id"].unique()
-    val_ids = set(rng.choice(engines, size=min(val_engines, max(1, len(engines) // 5)), replace=False))
-    tr, va = df_train[~df_train["engine_id"].isin(val_ids)], df_train[df_train["engine_id"].isin(val_ids)]
-    X_tr, y_tr, _ = make_windows(tr)
-    X_va, y_va, _ = make_windows(va)
-    mean, std = X_tr.mean(axis=(0, 1)), X_tr.std(axis=(0, 1)) + 1e-6
+def train(df_train, epochs: int = 120, patience: int = 15, val_engines: int = 20, batch: int = 256, seed: int = SEED):
+    torch.manual_seed(seed)
+    X_tr, y_tr, X_va, y_va, mean, std, n_val = prepare(df_train, val_engines, seed)
 
     model, loss_fn = CNN(), nn.MSELoss()
     opt = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
@@ -97,7 +69,7 @@ def train(df_train, epochs: int = 120, patience: int = 15, val_engines: int = 20
             if stale >= patience:
                 break
     model.load_state_dict(best_state)
-    return model, mean, std, {"val_rmse": best, "epochs_run": epoch + 1, "val_engines": len(val_ids)}
+    return model, mean, std, {"val_rmse": best, "epochs_run": epoch + 1, "val_engines": n_val}
 
 
 def main():
