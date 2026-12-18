@@ -1,0 +1,174 @@
+{
+  "protocol": "FD001 official test engines, last cycle, RUL capped at 125; same validation engines per seed",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "frameworks": {
+    "PyTorch": {
+      "parameters": 295681,
+      "summary": {
+        "rmse": {
+          "mean": 14.688609504699707,
+          "std": 0.3862699221872965
+        },
+        "mae": {
+          "mean": 10.930132484436035,
+          "std": 0.45688085707152265
+        },
+        "nasa_score": {
+          "mean": 455.034739422444,
+          "std": 34.90342855550528
+        },
+        "val_rmse": {
+          "mean": 14.14332981109619,
+          "std": 0.14855515930341495
+        },
+        "epochs_run": {
+          "mean": 25.4,
+          "std": 3.847076812334269
+        },
+        "train_seconds": {
+          "mean": 47.74,
+          "std": 14.633796499883411
+        }
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "rmse": 14.43675422668457,
+          "mae": 10.794907569885254,
+          "nasa_score": 428.0388404806489,
+          "val_rmse": 14.343024253845215,
+          "epochs_run": 27,
+          "val_engines": 20,
+          "train_seconds": 67.6
+        },
+        {
+          "seed": 1,
+          "rmse": 14.623805046081543,
+          "mae": 10.765746116638184,
+          "nasa_score": 447.11654841524876,
+          "val_rmse": 14.009662628173828,
+          "epochs_run": 23,
+          "val_engines": 20,
+          "train_seconds": 38.4
+        },
+        {
+          "seed": 2,
+          "rmse": 15.197843551635742,
+          "mae": 11.692185401916504,
+          "nasa_score": 484.3624907049253,
+          "val_rmse": 14.116236686706543,
+          "epochs_run": 21,
+          "val_engines": 20,
+          "train_seconds": 30.4
+        },
+        {
+          "seed": 3,
+          "rmse": 14.237833023071289,
+          "mae": 10.473078727722168,
+          "nasa_score": 417.79167263091125,
+          "val_rmse": 14.003368377685547,
+          "epochs_run": 31,
+          "val_engines": 20,
+          "train_seconds": 56.2
+        },
+        {
+          "seed": 4,
+          "rmse": 14.94681167602539,
+          "mae": 10.924744606018066,
+          "nasa_score": 497.8641448804859,
+          "val_rmse": 14.244357109069824,
+          "epochs_run": 25,
+          "val_engines": 20,
+          "train_seconds": 46.1
+        }
+      ]
+    },
+    "Keras (TensorFlow)": {
+      "parameters": 295681,
+      "summary": {
+        "rmse": {
+          "mean": 14.546963691711426,
+          "std": 0.4179681983433296
+        },
+        "mae": {
+          "mean": 10.801420211791992,
+          "std": 0.4821976816116753
+        },
+        "nasa_score": {
+          "mean": 437.30858565292226,
+          "std": 55.698918134327265
+        },
+        "val_rmse": {
+          "mean": 14.431298446655273,
+          "std": 0.5423183508656643
+        },
+        "epochs_run": {
+          "mean": 27.0,
+          "std": 5.1478150704935
+        },
+        "train_seconds": {
+          "mean": 79.36,
+          "std": 18.629224353150082
+        }
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "rmse": 14.306917190551758,
+          "mae": 10.766016006469727,
+          "nasa_score": 394.9290521200659,
+          "val_rmse": 15.152523040771484,
+          "epochs_run": 34,
+          "val_engines": 20,
+          "train_seconds": 78.7
+        },
+        {
+          "seed": 1,
+          "rmse": 14.513236999511719,
+          "mae": 10.828896522521973,
+          "nasa_score": 411.9236060378381,
+          "val_rmse": 14.074403762817383,
+          "epochs_run": 23,
+          "val_engines": 20,
+          "train_seconds": 62.3
+        },
+        {
+          "seed": 2,
+          "rmse": 14.39749526977539,
+          "mae": 10.249277114868164,
+          "nasa_score": 442.44032398072335,
+          "val_rmse": 14.706014633178711,
+          "epochs_run": 28,
+          "val_engines": 20,
+          "train_seconds": 60.6
+        },
+        {
+          "seed": 3,
+          "rmse": 14.244715690612793,
+          "mae": 10.5985746383667,
+          "nasa_score": 405.4534252993151,
+          "val_rmse": 13.758760452270508,
+          "epochs_run": 29,
+          "val_engines": 20,
+          "train_seconds": 103.9
+        },
+        {
+          "seed": 4,
+          "rmse": 15.272453308105469,
+          "mae": 11.564336776733398,
+          "nasa_score": 531.796520826669,
+          "val_rmse": 14.464790344238281,
+          "epochs_run": 21,
+          "val_engines": 20,
+          "train_seconds": 91.3
+        }
+      ]
+    }
+  }
+}
