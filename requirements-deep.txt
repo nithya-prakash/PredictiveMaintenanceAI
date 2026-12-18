@@ -1,3 +1,4 @@
 # Optional deep-learning benchmark (not installed in the API image).
 -r requirements-dev.txt
 torch>=2.9,<3
+tensorflow>=2.20,<3
