@@ -33,3 +33,22 @@ def test_training_runs_and_stays_within_the_rul_range(fixture_dir):
     pred = predict(model, X, mean, std)
     assert info["epochs_run"] >= 1 and np.isfinite(info["val_rmse"])
     assert pred.min() >= 0 and pred.max() <= 125
+
+
+def test_lstm_output_shape_and_size():
+    from ml.deep.keras_lstm import build_model as build_lstm
+
+    model = build_lstm()
+    assert tuple(model(np.zeros((4, WINDOW, len(SENSORS)), dtype=np.float32)).shape) == (4, 1)
+    assert model.count_params() == 57_473  # two LSTM(64) layers + the CNN's dense head
+
+
+def test_lstm_trains_with_the_cnn_training_loop(fixture_dir):
+    from ml.deep import keras_lstm
+
+    model, mean, std, info = keras_lstm.train(load_train(fixture_dir), epochs=2, patience=2)
+    assert any(isinstance(layer, keras_lstm.keras.layers.LSTM) for layer in model.layers)
+    X, _, _ = make_windows(load_test(fixture_dir), last_only=True)
+    pred = keras_lstm.predict(model, X, mean, std)
+    assert info["epochs_run"] >= 1 and np.isfinite(info["val_rmse"])
+    assert pred.min() >= 0 and pred.max() <= 125

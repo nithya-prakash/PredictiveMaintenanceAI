@@ -52,11 +52,13 @@ class ValidationRMSE(keras.callbacks.Callback):
         logs["val_rmse"] = float(np.sqrt(np.mean((predict(self.model, self.X, self.mean, self.std) - self.y) ** 2)))
 
 
-def train(df_train, epochs: int = 120, patience: int = 15, val_engines: int = 20, batch: int = 256, seed: int = SEED):
+def train(df_train, epochs: int = 120, patience: int = 15, val_engines: int = 20, batch: int = 256, seed: int = SEED,
+          build=None):
+    """`build` swaps in another Keras model (ml/deep/keras_lstm.py) with everything else unchanged."""
     keras.utils.set_random_seed(seed)
     X_tr, y_tr, X_va, y_va, mean, std, n_val = prepare(df_train, val_engines, seed)
 
-    model = build_model()
+    model = (build or build_model)()
     model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3, weight_decay=1e-4), loss="mse")
     history = model.fit(
         (X_tr - mean) / std, y_tr, batch_size=batch, epochs=epochs, shuffle=True, verbose=0,
