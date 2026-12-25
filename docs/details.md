@@ -50,8 +50,11 @@ The deployed threshold (0.80) was chosen on out-of-fold training predictions and
 |---|---|---|---|---|---|
 | PyTorch | 14.69 ± 0.39 | 455 ± 35 | 14.14 ± 0.15 | 25 ± 4 | 48 ± 15 s |
 | Keras (TensorFlow) | 14.55 ± 0.42 | 437 ± 56 | 14.43 ± 0.54 | 27 ± 5 | 79 ± 19 s |
+| Keras LSTM (TensorFlow) | 15.05 ± 0.65 | 525 ± 140 | 14.57 ± 0.64 | 28 ± 6 | 97 ± 23 s |
 
 Mean ± standard deviation over the 5 seeds. The two frameworks are indistinguishable: the gap in RMSE (0.14) is a third of the spread between seeds of either one. Keras took longer per run on this Mac's CPU; neither used the GPU.
+
+**LSTM instead of the CNN.** `ml/deep/keras_lstm.py` swaps only the model: two stacked LSTM layers (64 units each) read the 30-cycle window cycle by cycle, and their last state goes through the CNN's dense head (57,473 parameters, a fifth of the CNN). Data, validation engines, optimiser, schedule and early stopping are the Keras CNN's (`keras_cnn.train`). `python -m ml.deep.compare --only "Keras LSTM"` trained it for the same seeds 0-4 (TensorFlow 2.22.1, CPU). Seed by seed against the Keras CNN, the LSTM is worse on 4 of 5 seeds by 0.51 RMSE on average (from 1.49 worse to 1.22 better), with nearly the same MAE (10.89 vs 10.80) and a wider spread between seeds. Five seeds are too few to call the gap certain, but on this data the LSTM is not better than the CNN. It still beats the published LSTM above (16.14) and the deployed random forest (17.19). Training times come from separate runs and are only a rough comparison.
 
 **All four C-MAPSS subsets** (`python -m ml.deep.subsets`, results in `evaluation/results/deep_rul_subsets.json`). FD002 and FD004 have six operating conditions, so every sensor is standardised per condition (k-means on the operating settings, fit on training engines only). Same protocol: early stopping on held-out training engines, official test engines scored once at each engine's last cycle.
 

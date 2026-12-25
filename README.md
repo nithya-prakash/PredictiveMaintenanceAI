@@ -17,7 +17,7 @@ NASA C-MAPSS **FD001**, the 100 official test engines, scored once. Every model 
 | 90% RUL interval coverage on test engines | 91% (±31.2 cycles) |
 | API latency under load (20 users, 90 s, Locust) | p50 28 ms, p95 120 ms, p99 220 ms, 30.8 req/s, 0 failures in 2,748 requests |
 
-Published FD001 results for deep sequence models are better (LSTM 16.14 RMSE, 1D CNN 12.61). A 1D-CNN benchmark here reaches 14.32, and the same network built in both PyTorch and Keras/TensorFlow scores 14.69 ± 0.39 and 14.55 ± 0.42 over 5 seeds, so the framework makes no difference. The API serves the random forest. Details: [docs/details.md](docs/details.md).
+Published FD001 results for deep sequence models are better (LSTM 16.14 RMSE, 1D CNN 12.61). A 1D-CNN benchmark here reaches 14.32, and the same network built in both PyTorch and Keras/TensorFlow scores 14.69 ± 0.39 and 14.55 ± 0.42 over 5 seeds, so the framework makes no difference. A Keras LSTM on the same windows and seeds scores 15.05 ± 0.65, worse than the CNN on 4 of 5 seeds. The API serves the random forest. Details: [docs/details.md](docs/details.md).
 
 ## Quickstart
 
@@ -87,7 +87,7 @@ Endpoints: `POST /api/v1/predict-rul`, `/predict-failure`, `/anomaly`, `/explain
 
 ```
 backend/     FastAPI app: routes, predictor, SHAP (xai.py), drift monitor, Postgres models
-ml/          data download and checks, features, training, intervals, optional 1D-CNN benchmark (PyTorch and Keras)
+ml/          data download and checks, features, training, intervals, optional deep-learning benchmark (1D-CNN in PyTorch and Keras, Keras LSTM)
 evaluation/  run_all.py (the only code that reads the test engines) and results/
 models/      trained bundle, CNN weights, drift reference statistics
 dashboard/   Streamlit app
