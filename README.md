@@ -12,12 +12,14 @@ NASA C-MAPSS **FD001**, the 100 official test engines, scored once. Every model 
 
 | Measure | Result |
 |---|---|
-| RUL error, last cycle of each engine (labels capped at 125) | RMSE **17.19**, MAE 12.22, NASA score 573 |
-| Imminent failure (RUL ≤ 30), all test cycles with 15+ cycles of history | PR-AUC **0.842**, precision 0.770, recall 0.717 at threshold 0.80 |
-| 90% RUL interval coverage on test engines | 91% (±31.2 cycles) |
+| RUL error, last cycle of each engine (labels capped at 125) | RMSE **17.19** (95% CI 14.30–19.91), MAE 12.22, NASA score 573 |
+| Imminent failure (RUL ≤ 30), all test cycles with 15+ cycles of history | PR-AUC **0.842** (95% CI 0.757–0.902), precision 0.770, recall 0.717 at threshold 0.80 |
+| 90% RUL interval coverage on test engines | 91 of 100 engines (95% CI 84–95%), ±31.2 cycles |
 | API latency under load (20 users, 90 s, Locust) | p50 28 ms, p95 120 ms, p99 220 ms, 30.8 req/s, 0 failures in 2,748 requests |
 
-Published FD001 results for deep sequence models are better (LSTM 16.14 RMSE, 1D CNN 12.61). A 1D-CNN benchmark here reaches 14.32, and the same network built in both PyTorch and Keras/TensorFlow scores 14.69 ± 0.39 and 14.55 ± 0.42 over 5 seeds, so the framework makes no difference. A Keras LSTM on the same windows and seeds scores 15.05 ± 0.65, worse than the CNN on 4 of 5 seeds. The API serves the random forest. Details: [docs/details.md](docs/details.md).
+Published FD001 results for deep sequence models are better (LSTM 16.14 RMSE, 1D CNN 12.61). A 1D-CNN benchmark here reaches 14.32, and the same network built in both PyTorch and Keras/TensorFlow scores 14.69 ± 0.39 and 14.55 ± 0.42 over 5 seeds, so the framework makes no difference. A Keras LSTM on the same windows and seeds scores 15.05 ± 0.65, worse than the CNN on 4 of 5 seeds. The API serves the random forest.
+
+With 100 test engines the intervals are wide. The random forest beats linear regression (RMSE 2.12 lower, 95% CI 0.51–3.82, p = 0.014) but not gradient boosting (0.16 lower, CI −0.62 to 0.93, p = 0.70), and the published LSTM's 16.14 lies inside the forest's interval; the published 1D CNN's 12.61 does not. The intervals resample engines (10,000 times; whole engines for the failure model, whose cycles are not independent), and the model comparisons are paired: `python -m evaluation.stats` writes `evaluation/results/stats.json`. Details: [docs/details.md](docs/details.md).
 
 ## Quickstart
 
@@ -88,7 +90,7 @@ Endpoints: `POST /api/v1/predict-rul`, `/predict-failure`, `/anomaly`, `/explain
 ```
 backend/     FastAPI app: routes, predictor, SHAP (xai.py), drift monitor, Postgres models
 ml/          data download and checks, features, training, intervals, optional deep-learning benchmark (1D-CNN in PyTorch and Keras, Keras LSTM)
-evaluation/  run_all.py (the only code that reads the test engines) and results/
+evaluation/  run_all.py and stats.py (the only code that reads the test engines) and results/
 models/      trained bundle, CNN weights, drift reference statistics
 dashboard/   Streamlit app
 configs/     Prometheus config, Grafana dashboards (API and drift)
@@ -98,7 +100,7 @@ scripts/     BI export, drift reference and replay, lockfile generation
 bi/          Power BI CSVs
 locks/       hash-pinned dependency lockfiles per CPU architecture
 docs/        MkDocs site, details.md (full results and setup), powerbi.md
-tests/       35 tests
+tests/       57 tests (14 need torch or TensorFlow)
 ```
 
 ## Checks
@@ -106,7 +108,7 @@ tests/       35 tests
 ```bash
 docker build -f docker/Dockerfile.dev -t pdm:dev .
 docker run --rm pdm:dev ruff check .
-docker run --rm -e POSTGRES_PASSWORD=x pdm:dev pytest tests/    # 35 tests; 1 needs torch (optional)
+docker run --rm -e POSTGRES_PASSWORD=x pdm:dev pytest tests/    # 57 tests; 14 need torch or TensorFlow and are skipped without them
 ```
 
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: ruff, kubeconform on the rendered manifests, the tests against a real Postgres, the image builds with a no-secrets check, and a Compose start-up check.

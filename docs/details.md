@@ -72,7 +72,7 @@ Caveats: each subset is a single training run with one seed and no per-subset tu
 1. **Data** (`ml/data/cmapss.py`): downloads NASA's archive and verifies its SHA-256 checksum. FD001 has 100 training engines run until failure and 100 test engines stopped before failure, with the true RUL given for their last cycle. The 7 sensors that are constant in FD001 are dropped (14 remain), as is standard.
 2. **Features** (`ml/features/preprocessing.py`): per engine, the raw sensors, the cycle count, and rolling means and standard deviations over the last 5 and 15 cycles (71 features). Only cycles with a full 15-cycle history are used, and the API requires at least 15 consecutive readings, so a served prediction uses exactly the features the models were trained on (a test checks this).
 3. **Training** (`ml/training/train.py`): Optuna tunes each candidate with 5-fold `GroupKFold` by engine; the best candidate by cross-validated RMSE (RUL) or PR-AUC (failure) is selected, the failure threshold is chosen on out-of-fold predictions, and everything is saved as one bundle (`models/model_bundle.joblib`) with its training metadata. MLflow logs each run locally.
-4. **Evaluation** (`evaluation/run_all.py`): the only code that touches the official test engines.
+4. **Evaluation** (`evaluation/run_all.py`, then `evaluation/stats.py` for confidence intervals and paired tests): the only code that touches the official test engines.
 5. **Serving** (`backend/`): FastAPI endpoints take an engine's recent history and return RUL, failure probability, anomaly flag, SHAP contributions, an RUL trajectory, and a maintenance recommendation (logged to Postgres).
 6. **Dashboard** (`dashboard/app.py`): pick a NASA test engine and a cycle; its real sensor history is sent to the API and the prediction is shown next to the true RUL.
 
@@ -98,6 +98,7 @@ A trained model bundle is included, so the API runs without retraining. To retra
 ```bash
 python -m ml.training.train --trials 8    # about 10 minutes on a laptop
 python -m evaluation.run_all              # writes evaluation/results/
+python -m evaluation.stats                # confidence intervals: evaluation/results/stats.json
 pytest tests/                             # 35 tests (1 optional, needs torch)
 ```
 
