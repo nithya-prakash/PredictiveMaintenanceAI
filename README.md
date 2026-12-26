@@ -1,5 +1,7 @@
 # Turbofan Predictive Maintenance AI
 
+**Why it exists:** Unplanned engine failures are expensive, and fixed maintenance schedules replace parts too early. Knowing how many cycles each engine has left, and why, lets engineers plan repairs before a failure.
+
 Predicts remaining useful life, imminent failure and anomalies for jet-engine fleets from sensor history, explains each failure risk with SHAP, and serves it through an API and dashboard for maintenance engineers.
 
 [![CI](https://github.com/nithya-prakash/PredictiveMaintenanceAI/actions/workflows/ci.yml/badge.svg)](https://github.com/nithya-prakash/PredictiveMaintenanceAI/actions/workflows/ci.yml) [![Docs](https://github.com/nithya-prakash/PredictiveMaintenanceAI/actions/workflows/docs.yml/badge.svg)](https://nithya-prakash.github.io/PredictiveMaintenanceAI/) ![Python 3.11](https://img.shields.io/badge/python-3.11-blue) [![License: MIT](https://img.shields.io/github/license/nithya-prakash/PredictiveMaintenanceAI)](LICENSE)
