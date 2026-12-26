@@ -1,7 +1,7 @@
 """
 Final evaluation on NASA's official C-MAPSS FD001 test engines.
 
-The test engines are used only here, after every modelling choice was made with
+The test engines are used only here and in evaluation/stats.py, after every modelling choice was made with
 cross-validation on the training engines (ml/training/train.py). Writes
 evaluation/results/*.json and evaluation/results/FINAL_REPORT.md.
 
